@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Internal - Lesehan Asri</title>
+  <style>
+    /* =========================================================
+       RESET & VARIABEL WARNA
+       ========================================================= */
+    :root {
+      --green-dark: #1b7a43;
+      --green-main: #2e9e5b;
+      --green-light: #e6f5ec;
+      --gray-light: #f4f6f5;
+      --gray-border: #e2e6e4;
+      --white: #ffffff;
+      --text-dark: #1f2a24;
+      --text-muted: #6b7873;
+      --red: #d64545;
+      --shadow: 0 4px 14px rgba(27, 122, 67, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--gray-light);
+      color: var(--text-dark);
+      padding-bottom: 100px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1.page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 4px;
+    }
+
+    p.page-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* =========================================================
+       DASHBOARD CARDS
+       ========================================================= */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 600px) {
+      .dashboard-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .dash-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dash-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--green-main);
+    }
+
+    .dash-card-clickable {
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dash-card-clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(27, 122, 67, 0.16);
+    }
+
+    .dash-icon {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .dash-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .dash-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .dash-value.loading {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 14px;
+    }
+
+    /* =========================================================
+       SECTION CARD GENERIC
+       ========================================================= */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--gray-border);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =========================================================
+       MENU LIST
+       ========================================================= */
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-border);
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .menu-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .menu-price {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+      user-select: none;
+    }
+
+    .qty-btn:active {
+      background: var(--green-main);
+      color: var(--white);
+    }
+
+    .qty-value {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    /* =========================================================
+       KERANJANG (CART)
+       ========================================================= */
+    .cart-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 14px 0;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-border);
+      font-size: 13px;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item-name {
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .cart-item-detail {
+      color: var(--text-muted);
+      margin-right: 10px;
+      white-space: nowrap;
+    }
+
+    .cart-remove-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      margin-top: 6px;
+      border-top: 2px solid var(--green-light);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .cart-total-row span:last-child {
+      color: var(--green-dark);
+    }
+
+    /* =========================================================
+       FORM ELEMENTS
+       ========================================================= */
+    textarea.input-field {
+      width: 100%;
+      min-height: 70px;
+      border-radius: 10px;
+      border: 1px solid var(--gray-border);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      background: var(--gray-light);
+    }
+
+    textarea.input-field:focus {
+      outline: none;
+      border-color: var(--green-main);
+      background: var(--white);
+    }
+
+    .other-price-row {
+      margin-top: 10px;
+    }
+
+    .other-price-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .other-price-input {
+      min-height: unset;
+      resize: none;
+    }
+
+    .payment-options {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .payment-option {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--gray-border);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .payment-option.selected {
+      border-color: var(--green-main);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .payment-option input {
+      accent-color: var(--green-main);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* =========================================================
+       SUBMIT BUTTON (STICKY)
+       ========================================================= */
+    .submit-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--gray-border);
+      padding: 12px 16px;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.06);
+      z-index: 50;
+    }
+
+    .submit-bar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .submit-total {
+      flex: 1;
+    }
+
+    .submit-total-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .submit-total-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .btn-save {
+      background: var(--green-main);
+      color: var(--white);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-save:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-save:disabled {
+      background: #a9c9b6;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       TOAST / POPUP
+       ========================================================= */
+    .toast-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 30, 22, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .toast-overlay.show {
+      display: flex;
+    }
+
+    .toast-box {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      max-width: 320px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .toast-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .toast-message {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .toast-order-number {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .toast-close-btn {
+      background: var(--green-main);
+      color: var(--white);
+      border: none;
+      padding: 10px 24px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast-box.error .toast-icon,
+    .toast-box.error .toast-message {
+      color: var(--red);
+    }
+
+    .toast-box.error .toast-close-btn {
+      background: var(--red);
+    }
+
+    /* =========================================================
+       LOGIN OVERLAY
+       ========================================================= */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--green-dark), var(--green-main));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+
+    .login-overlay.hidden {
+      display: none;
+    }
+
+    .login-box {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 32px 26px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.25);
+    }
+
+    .login-logo {
+      font-size: 36px;
+      margin-bottom: 6px;
+    }
+
+    .login-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 2px;
+    }
+
+    .login-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .login-input {
+      margin-bottom: 12px;
+      min-height: unset;
+      resize: none;
+    }
+
+    .login-error {
+      font-size: 12px;
+      color: var(--red);
+      min-height: 16px;
+      margin-bottom: 8px;
+    }
+
+    .login-btn {
+      width: 100%;
+    }
+
+    /* =========================================================
+       MAIN APP VISIBILITY
+       ========================================================= */
+    .main-app-hidden {
+      display: none;
+    }
+
+    /* =========================================================
+       FILTER TANGGAL DASHBOARD
+       ========================================================= */
+    .date-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .date-filter-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
+    .date-filter-input {
+      width: auto;
+      min-height: unset;
+      padding: 8px 12px;
+    }
+
+    /* =========================================================
+       TANGGAL PESANAN (Form Pesanan - terpisah dari Tanggal Dashboard)
+       ========================================================= */
+    .order-date-input {
+      width: 100%;
+      min-height: unset;
+      padding: 10px 12px;
+    }
+
+    .order-date-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .order-date-hint.backdated {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       NAMA CUSTOMER (selalu tampil di Form Pesanan)
+       ========================================================= */
+    .bon-name-input {
+      min-height: unset;
+      resize: none;
+    }
+
+    .customer-name-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .customer-name-hint.required {
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       CARD CUSTOMER BON
+       ========================================================= */
+    .bon-customer-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--gray-border);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .bon-customer-item:last-child {
+      border-bottom: none;
+    }
+
+    .bon-customer-item:hover {
+      background: var(--green-light);
+    }
+
+    .bon-customer-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .bon-customer-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: var(--green-light);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* =========================================================
+       MODAL RIWAYAT BON
+       ========================================================= */
+    .bon-history-box {
+      max-width: 420px;
+      text-align: left;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bon-history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .bon-history-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .bon-history-close {
+      background: var(--gray-light);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .bon-history-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .bon-history-item {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--gray-light);
+      margin-bottom: 10px;
+    }
+
+    .bon-history-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .bon-history-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .bon-history-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bon-history-row .value {
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    .bon-history-status {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: #fdecec;
+      color: var(--red);
+    }
+
+    .bon-history-status.lunas {
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .bon-history-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 10px;
+    }
+
+    .btn-lunasi {
+      background: var(--green-main);
+      color: var(--white);
+      border: none;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-lunasi:hover {
+      background: var(--green-dark);
+    }
+
+    /* =========================================================
+       LAPORAN HARIAN (untuk dicetak admin -> dilaporkan ke bos)
+       ========================================================= */
+
+    /* Tombol "Cetak Laporan" di area filter tanggal dashboard */
+    .btn-print-report {
+      background: var(--green-main);
+      color: var(--white);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-print-report:hover {
+      background: var(--green-dark);
+    }
+
+    /* Area ini disembunyikan di layar (posisi di luar viewport),
+       hanya ditampilkan saat proses print (ukuran kertas A4) */
+    #reportPrintArea {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 210mm;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2a24;
+      background: #fff;
+      padding: 20mm;
+    }
+
+    .report-center {
+      text-align: center;
+    }
+
+    .report-logo {
+      font-size: 40px;
+      margin-bottom: 6px;
+    }
+
+    .report-name {
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: var(--green-dark);
+    }
+
+    .report-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .report-divider {
+      border-top: 1.5px solid var(--green-main);
+      margin: 18px 0;
+    }
+
+    .report-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .report-date {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .report-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--gray-border);
+    }
+
+    .report-table td:first-child {
+      font-weight: 600;
+    }
+
+    .report-table td:last-child {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .report-table tr.report-total td {
+      border-top: 2px solid var(--green-dark);
+      border-bottom: none;
+      font-size: 16px;
+      color: var(--green-dark);
+      padding-top: 16px;
+    }
+
+    .report-footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       PRINT - HANYA CETAK ISI LAPORAN (Kertas A4)
+       ========================================================= */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #reportPrintArea, #reportPrintArea * {
+        visibility: visible;
+      }
+
+      #reportPrintArea {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 0;
+      }
+
+      @page {
+        size: A4;
+        margin: 20mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN OVERLAY ================= -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div class="login-logo">🍃</div>
+      <h2 class="login-title">Lesehan Asri</h2>
+      <p class="login-subtitle">Admin Internal - Silakan login</p>
+
+      <input
+        type="text"
+        class="input-field login-input"
+        id="loginUsername"
+        placeholder="Username"
+        autocomplete="username"
+      >
+      <input
+        type="password"
+        class="input-field login-input"
+        id="loginPassword"
+        placeholder="Password"
+        autocomplete="current-password"
+      >
+
+      <div class="login-error" id="loginError"></div>
+
+      <button class="btn-save login-btn" id="btnLogin" onclick="handleLogin()">Masuk</button>
+    </div>
+  </div>
+
+  <!-- ================= KONTEN UTAMA (tersembunyi sampai login berhasil) ================= -->
+  <div id="mainApp" class="main-app-hidden">
+
+    <h1 class="page-title">🍃 Lesehan Asri</h1>
+    <p class="page-subtitle">Admin Internal - Input Pesanan &amp; Dashboard Harian</p>
+
+    <!-- ================= FILTER TANGGAL DASHBOARD ================= -->
+    <div class="date-filter-row">
+      <label for="dashboardDate" class="date-filter-label">📅 Tanggal Dashboard</label>
+      <input type="date" id="dashboardDate" class="input-field date-filter-input" onchange="handleDashboardDateChange()">
+      <button class="btn-print-report" onclick="handlePrintReport()">🖨️ Cetak Laporan</button>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div class="dashboard-grid" id="dashboardGrid">
+      <div class="dash-card dash-card-clickable" onclick="openCashTransactionModal()">
+        <span class="dash-icon">💵</span>
+        <div class="dash-label">Total Cash</div>
+        <div class="dash-value loading" id="dashCash">Memuat...</div>
+      </div>
+      <div class="dash-card dash-card-clickable" onclick="openBonTransactionModal()">
+        <span class="dash-icon">📝</span>
+        <div class="dash-label">Total Bon</div>
+        <div class="dash-value loading" id="dashBon">Memuat...</div>
+      </div>
+      <div class="dash-card">
+        <span class="dash-icon">💰</span>
+        <div class="dash-label">Total Omzet</div>
+        <div class="dash-value loading" id="dashOmzet">Memuat...</div>
+      </div>
+      <div class="dash-card">
+        <span class="dash-icon">📦</span>
+        <div class="dash-label">Jumlah Transaksi</div>
+        <div class="dash-value loading" id="dashTransaksi">Memuat...</div>
+      </div>
+    </div>
+
+    <!-- ================= CUSTOMER BON ================= -->
+    <div class="card">
+      <div class="card-title">👤 Customer Bon</div>
+      <div id="bonCustomerList">
+        <div class="cart-empty">Belum ada customer bon.</div>
+      </div>
+    </div>
+
+    <!-- ================= TANGGAL PESANAN (Form Pesanan) ================= -->
+    <div class="card">
+      <div class="card-title">🗓️ Tanggal Pesanan</div>
+      <input
+        type="date"
+        id="orderDate"
+        class="input-field order-date-input"
+        onchange="handleOrderDateChange()"
+      >
+      <p class="order-date-hint" id="orderDateHint"></p>
+    </div>
+
+    <!-- ================= DAFTAR MENU ================= -->
+    <div class="card">
+      <div class="card-title">🍽️ Daftar Menu</div>
+      <div id="menuList"><!-- diisi otomatis via JS --></div>
+    </div>
+
+    <!-- ================= KERANJANG ================= -->
+    <div class="card">
+      <div class="card-title">🛒 Keranjang</div>
+      <div id="cartList">
+        <div class="cart-empty" id="cartEmptyMsg">Belum ada menu dipilih.</div>
+      </div>
+      <div class="cart-total-row">
+        <span>TOTAL</span>
+        <span id="cartTotal">Rp 0</span>
+      </div>
+    </div>
+
+    <!-- ================= PESANAN LAINNYA ================= -->
+    <div class="card">
+      <div class="card-title">✏️ Pesanan Lainnya</div>
+      <textarea
+        class="input-field"
+        id="otherOrderInput"
+        placeholder="Contoh: sambal tambahan, air panas, lalapan, permintaan khusus, menu custom..."
+      ></textarea>
+      <div class="other-price-row">
+        <label class="other-price-label" for="otherOrderPrice">Harga (opsional, kosongkan jika gratis)</label>
+        <input
+          type="number"
+          class="input-field other-price-input"
+          id="otherOrderPrice"
+          placeholder="Contoh: 5000"
+          min="0"
+          step="500"
+          oninput="renderCart()"
+        >
+      </div>
+    </div>
+
+    <!-- ================= NAMA CUSTOMER (selalu tampil) ================= -->
+    <div class="card">
+      <div class="card-title">🙍 Nama Customer</div>
+      <input
+        type="text"
+        class="input-field bon-name-input"
+        id="bonNameInput"
+        list="bonNameDatalist"
+        placeholder="Ketik atau pilih nama customer"
+        autocomplete="off"
+      >
+      <datalist id="bonNameDatalist"><!-- diisi otomatis via JS --></datalist>
+      <p class="customer-name-hint" id="customerNameHint">Opsional untuk Cash (kosong = "Customer"). Wajib diisi untuk Bon.</p>
+    </div>
+
+    <!-- ================= PEMBAYARAN ================= -->
+    <div class="card">
+      <div class="card-title">💳 Pembayaran</div>
+      <div class="payment-options">
+        <label class="payment-option" id="optCash">
+          <input type="radio" name="payment" value="Cash">
+          <span>Cash</span>
+        </label>
+        <label class="payment-option" id="optBon">
+          <input type="radio" name="payment" value="Bon">
+          <span>Bon</span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= STICKY SUBMIT BAR ================= -->
+  <div class="submit-bar">
+    <div class="submit-bar-inner">
+      <div class="submit-total">
+        <div class="submit-total-label">Total Pesanan</div>
+        <div class="submit-total-value" id="submitBarTotal">Rp 0</div>
+      </div>
+      <button class="btn-save" id="btnSave" onclick="handleSaveOrder()">Simpan Pesanan</button>
+    </div>
+  </div>
+
+  <!-- ================= POPUP TOAST ================= -->
+  <div class="toast-overlay" id="toastOverlay">
+    <div class="toast-box" id="toastBox">
+      <div class="toast-icon" id="toastIcon">✅</div>
+      <div class="toast-message" id="toastMessage">Pesanan berhasil disimpan.</div>
+      <div class="toast-order-number" id="toastOrderNumber"></div>
+      <button class="toast-close-btn" onclick="closeToast()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL RIWAYAT BON ================= -->
+  <div class="toast-overlay" id="bonHistoryOverlay">
+    <div class="toast-box bon-history-box">
+      <div class="bon-history-header">
+        <div class="bon-history-title" id="bonHistoryTitle">Riwayat Bon</div>
+        <button class="bon-history-close" onclick="closeBonHistory()">✕</button>
+      </div>
+      <div class="bon-history-list" id="bonHistoryList">
+        <div class="cart-empty">Memuat...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area laporan tersembunyi di layar, hanya tampil saat print (lihat #reportPrintArea) -->
+  <div id="reportPrintArea"><!-- diisi otomatis via JS saat "Cetak Laporan" ditekan --></div>
+
+  </div> <!-- /#mainApp -->
+
+  <script>
+    /* =========================================================
+       DAFTAR MENU (Silakan ubah array ini sesuai menu resto Anda)
+       ========================================================= */
+    const MENU = [
+      // --- Makanan Utama ---
+      { nama: "Nasi Campur 3A", harga: 35000 },
+      { nama: "Nasi Lalap Asri", harga: 35000 },
+      { nama: "Nasi Goreng", harga: 20000 },
+      { nama: "Ayam Bakar", harga: 110000 },
+      { nama: "Ayam Goreng", harga: 90000 },
+      { nama: "Ayam Pelecing", harga: 70000 },
+      { nama: "Ayam Pelalah", harga: 70000 },
+      { nama: "Hati Rempelo Goreng", harga: 25000 },
+      { nama: "Ikan Rajang Cobek", harga: 45000 },
+      { nama: "Sate Kambing", harga: 60000 },
+      { nama: "Sate Ayam", harga: 30000 },
+      { nama: "Bebalung", harga: 40000 },
+      { nama: "Udang Goreng Tepung", harga: 40000 },
+      { nama: "Udang Asam Manis", harga: 40000 },
+      { nama: "Sop", harga: 20000 },
+
+      // --- Lauk & Sayur ---
+      { nama: "Tahu Kecap", harga: 15000 },
+      { nama: "Tempe Goreng", harga: 15000 },
+      { nama: "Tempe Penyet", harga: 15000 },
+      { nama: "Telur Mata Sapi", harga: 10000 },
+      { nama: "Telur Gulung", harga: 15000 },
+      { nama: "Cah / Tumis Kangkung", harga: 20000 },
+      { nama: "Sayur Bening", harga: 15000 },
+      { nama: "Pelecing Kangkung", harga: 15000 },
+
+      // --- Minuman ---
+      { nama: "Es Campur", harga: 15000 },
+      { nama: "Es Kelapa / Madu / Susu", harga: 15000 },
+      { nama: "Es Jeruk", harga: 15000 },
+      { nama: "Es Cincau", harga: 10000 },
+      { nama: "Aneka Jus (Musiman)", harga: 15000 },
+      { nama: "Teh Manis / Tawar", harga: 7500 },
+      { nama: "Kopi Hitam / Susu", harga: 10000 },
+      { nama: "Soda Gembira", harga: 20000 },
+      { nama: "Mega Mendung", harga: 17500 },
+      { nama: "Putri Salju", harga: 17500 },
+      { nama: "Soft Drink", harga: 7500 },
+      { nama: "Teh Botol / Air Mineral", harga: 5000 }
+
+      // Catatan: "Ikan Bakar", "Ikan Bakar Madu", dan "Ikan Goreng" belum
+      // dimasukkan karena harga di foto menu tidak terbaca jelas.
+      // Tambahkan manual di sini jika sudah tahu harganya, contoh:
+      // { nama: "Ikan Bakar", harga: 0 },
+    ];
+
+    /* =========================================================
+       STATE APLIKASI
+       ========================================================= */
+    // qtyState menyimpan qty per menu, index sejajar dengan array MENU
+    let qtyState = MENU.map(function () { return 0; });
+    let selectedPayment = null;
+    let isSaving = false;
+    let isLoggingIn = false;
+
+    /* =========================================================
+       INFORMASI TOKO UNTUK LAPORAN (silakan ganti sesuai kebutuhan)
+       ========================================================= */
+    const RESTO_LOGO = "🍃";
+    const RESTO_NAME = "LESEHAN ASRI";
+    const RESTO_ADDRESS = "Jln. Basuki Rahmat No. 18, Praya";
+    const RESTO_PHONE = "0370-653847";
+
+    /* =========================================================
+       LOGIN - CEK KREDENSIAL KE BACKEND
+       ========================================================= */
+    function handleLogin() {
+      if (isLoggingIn) return;
+
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errorEl = document.getElementById("loginError");
+      const btn = document.getElementById("btnLogin");
+
+      errorEl.textContent = "";
+
+      if (!username || !password) {
+        errorEl.textContent = "Username dan password wajib diisi.";
+        return;
+      }
+
+      isLoggingIn = true;
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+
+      google.script.run
+        .withSuccessHandler(function (isValid) {
+          isLoggingIn = false;
+          btn.disabled = false;
+          btn.textContent = "Masuk";
+
+          if (isValid) {
+            // Simpan status login di sessionStorage supaya tidak perlu
+            // login ulang selama tab browser masih terbuka
+            sessionStorage.setItem("lesehanAsriLoggedIn", "1");
+            showMainApp();
+          } else {
+            errorEl.textContent = "Username atau password salah.";
+          }
+        })
+        .withFailureHandler(function (error) {
+          isLoggingIn = false;
+          btn.disabled = false;
+          btn.textContent = "Masuk";
+          errorEl.textContent = "Gagal menghubungi server: " + error.message;
+        })
+        .checkLogin(username, password);
+    }
+
+    /* =========================================================
+       TAMPILKAN APLIKASI UTAMA SETELAH LOGIN BERHASIL
+       ========================================================= */
+    function showMainApp() {
+      document.getElementById("loginOverlay").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("main-app-hidden");
+      init();
+    }
+
+    // Izinkan tekan Enter untuk login
+    document.addEventListener("DOMContentLoaded", function () {
+      ["loginUsername", "loginPassword"].forEach(function (id) {
+        document.getElementById(id).addEventListener("keydown", function (e) {
+          if (e.key === "Enter") handleLogin();
+        });
+      });
+
+      // Jika sebelumnya sudah login di tab ini, langsung masuk tanpa form lagi
+      if (sessionStorage.getItem("lesehanAsriLoggedIn") === "1") {
+        showMainApp();
+      }
+    });
+
+    /* =========================================================
+       FORMAT RUPIAH
+       ========================================================= */
+    function formatRupiah(number) {
+      const rounded = Math.round(Number(number) || 0);
+      return "Rp " + rounded.toLocaleString("id-ID");
+    }
+
+    /* =========================================================
+       RENDER DAFTAR MENU
+       ========================================================= */
+    function renderMenuList() {
+      const container = document.getElementById("menuList");
+      container.innerHTML = "";
+
+      MENU.forEach(function (item, index) {
+        const row = document.createElement("div");
+        row.className = "menu-item";
+        row.innerHTML =
+          '<div class="menu-info">' +
+            '<div class="menu-name">' + item.nama + '</div>' +
+            '<div class="menu-price">' + formatRupiah(item.harga) + '</div>' +
+          '</div>' +
+          '<div class="qty-control">' +
+            '<button class="qty-btn" onclick="changeQty(' + index + ', -1)">−</button>' +
+            '<span class="qty-value" id="qtyValue-' + index + '">' + qtyState[index] + '</span>' +
+            '<button class="qty-btn" onclick="changeQty(' + index + ', 1)">+</button>' +
+          '</div>';
+        container.appendChild(row);
+      });
+    }
+
+    /* =========================================================
+       UBAH QTY MENU
+       ========================================================= */
+    function changeQty(index, delta) {
+      const newQty = qtyState[index] + delta;
+      if (newQty < 0) return; // qty tidak boleh negatif
+      qtyState[index] = newQty;
+
+      document.getElementById("qtyValue-" + index).textContent = newQty;
+      renderCart();
+    }
+
+    /* =========================================================
+       RENDER KERANJANG
+       ========================================================= */
+    function renderCart() {
+      const cartList = document.getElementById("cartList");
+      const items = getCartItems();
+      const otherPrice = getOtherOrderPrice();
+
+      if (items.length === 0 && otherPrice === 0) {
+        cartList.innerHTML = '<div class="cart-empty" id="cartEmptyMsg">Belum ada menu dipilih.</div>';
+      } else {
+        cartList.innerHTML = "";
+        items.forEach(function (item) {
+          const subtotal = item.qty * item.harga;
+          const row = document.createElement("div");
+          row.className = "cart-item";
+          row.innerHTML =
+            '<span class="cart-item-name">' + item.nama + '</span>' +
+            '<span class="cart-item-detail">' + item.qty + ' x ' + formatRupiah(item.harga) + ' = ' + formatRupiah(subtotal) + '</span>' +
+            '<button class="cart-remove-btn" onclick="removeCartItem(' + item.index + ')">✕</button>';
+          cartList.appendChild(row);
+        });
+
+        // Tampilkan baris terpisah untuk harga Pesanan Lainnya (jika diisi)
+        if (otherPrice > 0) {
+          const otherRow = document.createElement("div");
+          otherRow.className = "cart-item";
+          otherRow.innerHTML =
+            '<span class="cart-item-name">Pesanan Lainnya</span>' +
+            '<span class="cart-item-detail">' + formatRupiah(otherPrice) + '</span>';
+          cartList.appendChild(otherRow);
+        }
+      }
+
+      const total = getGrandTotal();
+      document.getElementById("cartTotal").textContent = formatRupiah(total);
+      document.getElementById("submitBarTotal").textContent = formatRupiah(total);
+    }
+
+    /* =========================================================
+       AMBIL ITEM KERANJANG (qty > 0)
+       ========================================================= */
+    function getCartItems() {
+      const items = [];
+      MENU.forEach(function (item, index) {
+        if (qtyState[index] > 0) {
+          items.push({
+            index: index,
+            nama: item.nama,
+            harga: item.harga,
+            qty: qtyState[index]
+          });
+        }
+      });
+      return items;
+    }
+
+    function getCartTotal() {
+      return getCartItems().reduce(function (sum, item) {
+        return sum + (item.qty * item.harga);
+      }, 0);
+    }
+
+    /* =========================================================
+       AMBIL HARGA TAMBAHAN DARI "PESANAN LAINNYA" (jika diisi)
+       ========================================================= */
+    function getOtherOrderPrice() {
+      const raw = document.getElementById("otherOrderPrice").value;
+      const price = Number(raw);
+      return (raw && price > 0) ? price : 0;
+    }
+
+    /* =========================================================
+       TOTAL KESELURUHAN = TOTAL MENU + HARGA PESANAN LAINNYA
+       ========================================================= */
+    function getGrandTotal() {
+      return getCartTotal() + getOtherOrderPrice();
+    }
+
+    /* =========================================================
+       HAPUS ITEM DARI KERANJANG (set qty ke 0)
+       ========================================================= */
+    function removeCartItem(index) {
+      qtyState[index] = 0;
+      document.getElementById("qtyValue-" + index).textContent = 0;
+      renderCart();
+    }
+
+    /* =========================================================
+       PEMBAYARAN - PILIH RADIO
+       ========================================================= */
+    document.querySelectorAll('input[name="payment"]').forEach(function (radio) {
+      radio.addEventListener("change", function () {
+        selectedPayment = radio.value;
+        document.getElementById("optCash").classList.toggle("selected", selectedPayment === "Cash");
+        document.getElementById("optBon").classList.toggle("selected", selectedPayment === "Bon");
+
+        // Field Nama Customer selalu tampil -> cuma update teks hint-nya
+        updateCustomerNameHint();
+      });
+    });
+
+    function updateCustomerNameHint() {
+      const hintEl = document.getElementById("customerNameHint");
+      if (selectedPayment === "Bon") {
+        hintEl.textContent = "⚠️ Wajib diisi untuk pembayaran Bon.";
+        hintEl.classList.add("required");
+      } else {
+        hintEl.textContent = 'Opsional untuk Cash (kosong = "Customer"). Wajib diisi untuk Bon.';
+        hintEl.classList.remove("required");
+      }
+    }
+
+    /* =========================================================
+       SIMPAN PESANAN
+       ========================================================= */
+    function handleSaveOrder() {
+      if (isSaving) return;
+
+      const cartItems = getCartItems();
+      const otherOrder = document.getElementById("otherOrderInput").value.trim();
+      const otherPrice = getOtherOrderPrice();
+      const bonName = document.getElementById("bonNameInput").value.trim();
+      const tanggalPesanan = document.getElementById("orderDate").value;
+
+      // ---- VALIDASI ----
+      if (cartItems.length === 0 && !otherOrder) {
+        alert("⚠️ Pilih minimal satu menu atau isi Pesanan Lainnya.");
+        return;
+      }
+
+      if (!selectedPayment) {
+        alert("⚠️ Silakan pilih metode pembayaran (Cash / Bon).");
+        return;
+      }
+
+      if (selectedPayment === "Bon" && !bonName) {
+        alert("Masukkan nama customer yang bon.");
+        return;
+      }
+
+      if (!tanggalPesanan) {
+        alert("⚠️ Tanggal Pesanan belum diisi.");
+        return;
+      }
+
+      // ---- SUSUN ITEMS UNTUK DIKIRIM KE BACKEND ----
+      const itemsToSend = cartItems.map(function (item) {
+        return { nama: item.nama, harga: item.harga, qty: item.qty };
+      });
+
+      // Jika ada harga untuk Pesanan Lainnya, masukkan sebagai baris tersendiri
+      // (ditaruh terakhir supaya catatan textarea otomatis nempel ke baris ini)
+      if (otherPrice > 0) {
+        itemsToSend.push({ nama: "Pesanan Lainnya", harga: otherPrice, qty: 1 });
+      }
+
+      // ---- KIRIM KE BACKEND ----
+      setSavingState(true);
+
+      const payload = {
+        items: itemsToSend,
+        payment: selectedPayment,
+        namaBon: bonName, // dikirim apa adanya; backend yg atur default "Customer" utk Cash kosong
+        otherOrder: otherOrder,
+        tanggalPesanan: tanggalPesanan // dipakai backend sbg tanggal Timestamp (jam tetap pakai jam saat disimpan)
+      };
+
+      google.script.run
+        .withSuccessHandler(onSaveSuccess)
+        .withFailureHandler(onSaveFailure)
+        .saveOrder(payload);
+    }
+
+    function setSavingState(saving) {
+      isSaving = saving;
+      const btn = document.getElementById("btnSave");
+      btn.disabled = saving;
+      btn.textContent = saving ? "Menyimpan..." : "Simpan Pesanan";
+    }
+
+    function onSaveSuccess(result) {
+      setSavingState(false);
+
+      if (result && result.success) {
+        showToast(true, "Pesanan berhasil disimpan.", result.orderNumber);
+        resetForm();
+        loadDashboard(getSelectedDashboardDate());
+        loadBonCustomers();
+        loadCustomerNameSuggestions();
+      } else {
+        showToast(false, result && result.message ? result.message : "Terjadi kesalahan saat menyimpan.", "");
+      }
+    }
+
+    function onSaveFailure(error) {
+      setSavingState(false);
+      showToast(false, "Gagal menyimpan: " + error.message, "");
+    }
+
+    /* =========================================================
+       RESET FORM SETELAH BERHASIL SIMPAN
+       ========================================================= */
+    function resetForm() {
+      qtyState = MENU.map(function () { return 0; });
+      renderMenuList();
+      renderCart();
+
+      document.getElementById("otherOrderInput").value = "";
+      document.getElementById("otherOrderPrice").value = "";
+      document.getElementById("bonNameInput").value = "";
+
+      selectedPayment = null;
+      document.querySelectorAll('input[name="payment"]').forEach(function (radio) {
+        radio.checked = false;
+      });
+      document.getElementById("optCash").classList.remove("selected");
+      document.getElementById("optBon").classList.remove("selected");
+      updateCustomerNameHint();
+    }
+
+    /* =========================================================
+       TOAST / POPUP NOTIFIKASI
+       ========================================================= */
+    function showToast(success, message, orderNumber) {
+      const overlay = document.getElementById("toastOverlay");
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const msg = document.getElementById("toastMessage");
+      const orderEl = document.getElementById("toastOrderNumber");
+
+      if (success) {
+        box.classList.remove("error");
+        icon.textContent = "✅";
+        msg.textContent = message;
+        orderEl.textContent = orderNumber ? "No. Pesanan: " + orderNumber : "";
+      } else {
+        box.classList.add("error");
+        icon.textContent = "❌";
+        msg.textContent = message;
+        orderEl.textContent = "";
+      }
+
+      overlay.classList.add("show");
+    }
+
+    function closeToast() {
+      document.getElementById("toastOverlay").classList.remove("show");
+    }
+
+    /* =========================================================
+       DASHBOARD - LOAD & REFRESH (mendukung filter tanggal)
+       ========================================================= */
+    function getSelectedDashboardDate() {
+      const value = document.getElementById("dashboardDate").value;
+      return value || null; // null -> backend otomatis pakai tanggal hari ini
+    }
+
+    function handleDashboardDateChange() {
+      loadDashboard(getSelectedDashboardDate());
+    }
+
+    function loadDashboard(dateStr) {
+      document.getElementById("dashCash").textContent = "Memuat...";
+      document.getElementById("dashBon").textContent = "Memuat...";
+      document.getElementById("dashOmzet").textContent = "Memuat...";
+      document.getElementById("dashTransaksi").textContent = "Memuat...";
+
+      google.script.run
+        .withSuccessHandler(onDashboardLoaded)
+        .withFailureHandler(onDashboardFailed)
+        .getDashboardData(dateStr || null);
+    }
+
+    function onDashboardLoaded(data) {
+      const cashEl = document.getElementById("dashCash");
+      const bonEl = document.getElementById("dashBon");
+      const omzetEl = document.getElementById("dashOmzet");
+      const transaksiEl = document.getElementById("dashTransaksi");
+
+      cashEl.textContent = formatRupiah(data.cash);
+      bonEl.textContent = formatRupiah(data.bon);
+      omzetEl.textContent = formatRupiah(data.omzet);
+      transaksiEl.textContent = data.transaksi;
+
+      [cashEl, bonEl, omzetEl, transaksiEl].forEach(function (el) {
+        el.classList.remove("loading");
+      });
+    }
+
+    function onDashboardFailed(error) {
+      document.getElementById("dashCash").textContent = "Error";
+      document.getElementById("dashBon").textContent = "Error";
+      document.getElementById("dashOmzet").textContent = "Error";
+      document.getElementById("dashTransaksi").textContent = "Error";
+      console.error(error);
+    }
+
+    /* =========================================================
+       CUSTOMER BON - LOAD DAFTAR (untuk card & modal riwayat)
+       ========================================================= */
+    function loadBonCustomers() {
+      google.script.run
+        .withSuccessHandler(renderBonCustomerList)
+        .withFailureHandler(function (error) { console.error(error); })
+        .getBonCustomers();
+    }
+
+    function renderBonCustomerList(customers) {
+      const container = document.getElementById("bonCustomerList");
+
+      if (!customers || customers.length === 0) {
+        container.innerHTML = '<div class="cart-empty">Belum ada customer bon.</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      customers.forEach(function (c) {
+        const row = document.createElement("div");
+        row.className = "bon-customer-item";
+        row.onclick = function () { openBonHistory(c.nama); };
+        row.innerHTML =
+          '<span class="bon-customer-name">' + c.nama + '</span>' +
+          '<span class="bon-customer-count">' + c.jumlah + 'x</span>';
+        container.appendChild(row);
+      });
+    }
+
+    /* =========================================================
+       NAMA CUSTOMER - AUTOCOMPLETE (Cash & Bon, semua histori)
+       ========================================================= */
+    function loadCustomerNameSuggestions() {
+      google.script.run
+        .withSuccessHandler(renderCustomerNameDatalist)
+        .withFailureHandler(function (error) { console.error(error); })
+        .getCustomerNameSuggestions();
+    }
+
+    function renderCustomerNameDatalist(names) {
+      const datalist = document.getElementById("bonNameDatalist");
+      datalist.innerHTML = "";
+
+      (names || []).forEach(function (nama) {
+        const option = document.createElement("option");
+        option.value = nama;
+        datalist.appendChild(option);
+      });
+    }
+
+    /* =========================================================
+       MODAL RIWAYAT BON
+       ========================================================= */
+    function openBonHistory(namaBon) {
+      document.getElementById("bonHistoryTitle").textContent = "Riwayat Bon - " + namaBon;
+      document.getElementById("bonHistoryList").innerHTML = '<div class="cart-empty">Memuat...</div>';
+      document.getElementById("bonHistoryOverlay").classList.add("show");
+
+      google.script.run
+        .withSuccessHandler(function (history) { renderBonHistory(history); })
+        .withFailureHandler(function (error) {
+          document.getElementById("bonHistoryList").innerHTML =
+            '<div class="cart-empty">Gagal memuat riwayat: ' + error.message + '</div>';
+        })
+        .getBonHistory(namaBon);
+    }
+
+    function renderBonHistory(history) {
+      const list = document.getElementById("bonHistoryList");
+
+      if (!history || history.length === 0) {
+        list.innerHTML = '<div class="cart-empty">Belum ada riwayat transaksi.</div>';
+        return;
+      }
+
+      list.innerHTML = "";
+      history.forEach(function (item) {
+        const isLunas = item.status === "Lunas";
+        const statusClass = "bon-history-status" + (isLunas ? " lunas" : "");
+
+        // Tombol "Lunasi" hanya muncul jika status masih Belum Lunas
+        const actionHtml = isLunas
+          ? ""
+          : '<button class="btn-lunasi" onclick="handleLunasi(\'' + item.noPesanan + '\')">Lunasi</button>';
+
+        const box = document.createElement("div");
+        box.className = "bon-history-item";
+        box.innerHTML =
+          '<div class="bon-history-row"><span>Tanggal</span><span class="value">' + item.tanggal + '</span></div>' +
+          '<div class="bon-history-row"><span>No Pesanan</span><span class="value">' + item.noPesanan + '</span></div>' +
+          '<div class="bon-history-row"><span>Total</span><span class="value">' + formatRupiah(item.total) + '</span></div>' +
+          '<div class="bon-history-footer">' +
+            '<span class="' + statusClass + '">' + item.status + '</span>' +
+            actionHtml +
+          '</div>';
+        list.appendChild(box);
+      });
+    }
+
+    /* =========================================================
+       PELUNASAN BON
+       ========================================================= */
+    function handleLunasi(noPesanan) {
+      const confirmed = confirm("Yakin customer ini sudah melunasi transaksi ini?");
+      if (!confirmed) return;
+
+      google.script.run
+        .withSuccessHandler(function (result) {
+          if (result && result.success) {
+            // Sesuai alur: tutup popup, lalu refresh Customer Bon & Dashboard.
+            // Riwayat Bon otomatis ikut ter-refresh karena diambil ulang
+            // dari server setiap kali modal dibuka lagi.
+            closeBonHistory();
+            loadBonCustomers();
+            loadDashboard(getSelectedDashboardDate());
+          } else {
+            alert("Gagal memperbarui status: " + (result && result.message ? result.message : "Terjadi kesalahan."));
+          }
+        })
+        .withFailureHandler(function (error) {
+          alert("Gagal memperbarui status: " + error.message);
+        })
+        .markBonAsLunas(noPesanan);
+    }
+
+    function closeBonHistory() {
+      document.getElementById("bonHistoryOverlay").classList.remove("show");
+    }
+
+    /* =========================================================
+       MODAL "DAFTAR TRANSAKSI CASH / BON" (klik card Dashboard)
+       Menggunakan modal yang sama dengan Riwayat Bon per customer,
+       cuma isi & judulnya diganti sesuai konteks.
+       ========================================================= */
+
+    function openCashTransactionModal() {
+      const tanggal = getSelectedDashboardDate();
+
+      document.getElementById("bonHistoryTitle").textContent = "Daftar Transaksi Cash";
+      document.getElementById("bonHistoryList").innerHTML = '<div class="cart-empty">Memuat...</div>';
+      document.getElementById("bonHistoryOverlay").classList.add("show");
+
+      google.script.run
+        .withSuccessHandler(function (transactions) {
+          const totalCashText = document.getElementById("dashCash").textContent;
+          renderTransactionList(transactions, "Total Cash", totalCashText, false);
+        })
+        .withFailureHandler(function (error) {
+          document.getElementById("bonHistoryList").innerHTML =
+            '<div class="cart-empty">Gagal memuat data: ' + error.message + '</div>';
+        })
+        .getTransactionsByPaymentAndDate("Cash", tanggal);
+    }
+
+    function openBonTransactionModal() {
+      const tanggal = getSelectedDashboardDate();
+
+      document.getElementById("bonHistoryTitle").textContent = "Daftar Transaksi Bon";
+      document.getElementById("bonHistoryList").innerHTML = '<div class="cart-empty">Memuat...</div>';
+      document.getElementById("bonHistoryOverlay").classList.add("show");
+
+      google.script.run
+        .withSuccessHandler(function (transactions) {
+          const totalBonText = document.getElementById("dashBon").textContent;
+          renderTransactionList(transactions, "Total Bon", totalBonText, true);
+        })
+        .withFailureHandler(function (error) {
+          document.getElementById("bonHistoryList").innerHTML =
+            '<div class="cart-empty">Gagal memuat data: ' + error.message + '</div>';
+        })
+        .getTransactionsByPaymentAndDate("Bon", tanggal);
+    }
+
+    /**
+     * Render generik daftar transaksi untuk modal Cash/Bon.
+     * @param {Array} transactions [{ noPesanan, namaCustomer, total, status }, ...]
+     * @param {string} totalLabel   label baris total, misal "Total Cash"
+     * @param {string} totalValue   nilai total (dari teks dashboard, sudah terformat)
+     * @param {boolean} showStatus  true untuk tampilkan badge Status Bon (mode Bon)
+     */
+    function renderTransactionList(transactions, totalLabel, totalValue, showStatus) {
+      const list = document.getElementById("bonHistoryList");
+
+      if (!transactions || transactions.length === 0) {
+        list.innerHTML = '<div class="cart-empty">Belum ada transaksi pada tanggal ini.</div>';
+        return;
+      }
+
+      list.innerHTML = "";
+      transactions.forEach(function (item) {
+        const box = document.createElement("div");
+        box.className = "bon-history-item";
+
+        let statusHtml = "";
+        if (showStatus) {
+          const isLunas = item.status === "Lunas";
+          const statusClass = "bon-history-status" + (isLunas ? " lunas" : "");
+          statusHtml = '<div class="bon-history-footer"><span class="' + statusClass + '">' + item.status + '</span></div>';
+        }
+
+        box.innerHTML =
+          '<div class="bon-history-row"><span>No Pesanan</span><span class="value">' + item.noPesanan + '</span></div>' +
+          '<div class="bon-history-row"><span>Nama Customer</span><span class="value">' + item.namaCustomer + '</span></div>' +
+          '<div class="bon-history-row"><span>Total</span><span class="value">' + formatRupiah(item.total) + '</span></div>' +
+          statusHtml;
+        list.appendChild(box);
+      });
+
+      // Baris total di bagian bawah (pakai style yang sama dengan total keranjang)
+      const totalBox = document.createElement("div");
+      totalBox.className = "cart-total-row";
+      totalBox.innerHTML = '<span>' + totalLabel + '</span><span>' + totalValue + '</span>';
+      list.appendChild(totalBox);
+    }
+
+    /* =========================================================
+       CETAK LAPORAN HARIAN (untuk admin melapor ke bos)
+       Diambil dari nilai Dashboard yang sedang tampil untuk
+       "Tanggal Dashboard" yang dipilih -> tidak perlu fetch ulang.
+       ========================================================= */
+
+    function formatTanggalIndo(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-"); // format input: yyyy-MM-dd
+      if (parts.length !== 3) return dateStr;
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
+    function handlePrintReport() {
+      const tanggal = getSelectedDashboardDate();
+      const cash = document.getElementById("dashCash").textContent;
+      const bon = document.getElementById("dashBon").textContent;
+      const omzet = document.getElementById("dashOmzet").textContent;
+      const transaksi = document.getElementById("dashTransaksi").textContent;
+
+      const html =
+        '<div class="report-center">' +
+          '<div class="report-logo">' + RESTO_LOGO + '</div>' +
+          '<div class="report-name">' + RESTO_NAME + '</div>' +
+          '<div class="report-sub">' + RESTO_ADDRESS + '</div>' +
+          '<div class="report-sub">Telp: ' + RESTO_PHONE + '</div>' +
+        '</div>' +
+        '<div class="report-divider"></div>' +
+        '<div class="report-center">' +
+          '<div class="report-title">LAPORAN HARIAN</div>' +
+          '<div class="report-date">Tanggal: ' + formatTanggalIndo(tanggal) + '</div>' +
+        '</div>' +
+        '<table class="report-table">' +
+          '<tr><td>Total Cash</td><td>' + cash + '</td></tr>' +
+          '<tr><td>Total Bon</td><td>' + bon + '</td></tr>' +
+          '<tr class="report-total"><td>Total Omzet</td><td>' + omzet + '</td></tr>' +
+          '<tr><td>Jumlah Transaksi</td><td>' + transaksi + '</td></tr>' +
+        '</table>' +
+        '<div class="report-footer">Dicetak: ' + new Date().toLocaleString('id-ID') + '</div>';
+
+      document.getElementById("reportPrintArea").innerHTML = html;
+      window.print();
+    }
+
+    /* =========================================================
+       TANGGAL PESANAN (independen dari Tanggal Dashboard)
+       ========================================================= */
+    let serverTodayDateStr = null; // dipakai untuk cek apakah Tanggal Pesanan mundur dari hari ini
+
+    function handleOrderDateChange() {
+      const selected = document.getElementById("orderDate").value;
+      const hintEl = document.getElementById("orderDateHint");
+
+      if (serverTodayDateStr && selected && selected !== serverTodayDateStr) {
+        hintEl.textContent = "⚠️ Transaksi akan dicatat untuk tanggal " + selected + " (bukan hari ini), jam tetap memakai jam saat disimpan.";
+        hintEl.classList.add("backdated");
+      } else {
+        hintEl.textContent = "";
+        hintEl.classList.remove("backdated");
+      }
+    }
+
+    /* =========================================================
+       INISIALISASI HALAMAN (dipanggil setelah login berhasil)
+       ========================================================= */
+    function init() {
+      renderMenuList();
+      renderCart();
+      loadBonCustomers();
+      loadCustomerNameSuggestions();
+      updateCustomerNameHint();
+
+      // Set default kedua date picker (Tanggal Dashboard & Tanggal Pesanan)
+      // ke tanggal hari ini menurut timezone Asia/Jakarta (server).
+      // Keduanya independen setelah ini -> tidak saling memengaruhi.
+      google.script.run
+        .withSuccessHandler(function (todayStr) {
+          serverTodayDateStr = todayStr;
+
+          document.getElementById("dashboardDate").value = todayStr;
+          loadDashboard(todayStr);
+
+          document.getElementById("orderDate").value = todayStr;
+          handleOrderDateChange();
+        })
+        .withFailureHandler(function (error) {
+          console.error(error);
+          loadDashboard(null); // fallback: biarkan backend pakai default-nya sendiri
+        })
+        .getServerTodayDate();
+    }
+  </script>
+
+</body>
+</html>
+
